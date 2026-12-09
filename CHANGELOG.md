@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.0.0](https://github.com/g4bri3lDev/munich_public_transport/compare/2.0.0...3.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* Requires Home Assistant 2026.11.0 or newer.
+
+### Features
+
+* look further ahead in get_departures ([c941cbc](https://github.com/g4bri3lDev/munich_public_transport/commit/c941cbce4587f83ef877a8d2581572c6970150b7))
+* offer S-Bahn, regional trains and regional buses ([ddb025e](https://github.com/g4bri3lDev/munich_public_transport/commit/ddb025ef81d44196c3837f75849a7d0d6758deb8))
+* report replacement services in get_departures ([1a79e68](https://github.com/g4bri3lDev/munich_public_transport/commit/1a79e689a773bf3fc5d53846e3047acbc4ea2b07))
+* request only the transport types of the selected directions ([c8c0db7](https://github.com/g4bri3lDev/munich_public_transport/commit/c8c0db720bf1c8cfe36657f89db1313d6ef02ade))
+* require Home Assistant 2026.11.0 ([0fe7d3f](https://github.com/g4bri3lDev/munich_public_transport/commit/0fe7d3fe121c98ee7f6daa94b43503183a2ad312))
+
+
+### Bug Fixes
+
+* stop using the deprecated UNDEFINED alias ([3436c49](https://github.com/g4bri3lDev/munich_public_transport/commit/3436c49899cd67284d0e4608d84a1c599d942a36))
+
 ## [2.0.0](https://github.com/g4bri3lDev/munich_public_transport/compare/1.0.0...2.0.0) (2026-10-20)
 
 
