@@ -5,3 +5,10 @@ get_departures:
       selector:
         device:
           integration: munich_public_transport
+    look_ahead:
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: min
+          mode: box

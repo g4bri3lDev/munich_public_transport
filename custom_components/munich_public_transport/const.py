@@ -35,6 +35,8 @@ DEFAULT_SCAN_INTERVAL = timedelta(minutes=1)
 DEFAULT_MESSAGES_SCAN_INTERVAL = timedelta(minutes=30)
 
 SERVICE_GET_DEPARTURES = "get_departures"
+ATTR_LOOK_AHEAD = "look_ahead"
+MAX_LOOK_AHEAD = 120
 ATTR_DEVICE_ID = "device_id"
 
 ATTRIBUTION = "Data provided by MVG"
