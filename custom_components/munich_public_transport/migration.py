@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from types import MappingProxyType
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigSubentry
 from homeassistant.const import CONF_NAME
@@ -15,7 +16,6 @@ from homeassistant.helpers import (
     issue_registry as ir,
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.typing import UNDEFINED
 from munich_transport.client import MunichTransportClient
 from munich_transport.exceptions import MunichTransportError
 from munich_transport.models import StationDirectionOption
@@ -176,11 +176,14 @@ def _move_station_registries(
 
     device_registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        changes: dict[str, Any] = {}
+        if disable:
+            changes["disabled_by"] = dr.DeviceEntryDisabler.USER
         device_registry.async_update_device(
             device.id,
             new_config_entry_id=parent.entry_id,
             new_config_subentry_id=subentry.subentry_id,
-            disabled_by=dr.DeviceEntryDisabler.USER if disable else UNDEFINED,
+            **changes,
         )
 
 
