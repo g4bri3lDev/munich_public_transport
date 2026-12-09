@@ -18,7 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from munich_transport.exceptions import MunichTransportError
 from munich_transport.models import Disruption, Line
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
     snapshot_platform,

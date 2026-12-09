@@ -16,10 +16,7 @@ from homeassistant.setup import async_setup_component
 from munich_transport.exceptions import MunichTransportError
 from munich_transport.models import StationDirectionOption
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.munich_public_transport.const import (
     CONF_DIRECTION_OPTION_IDS,

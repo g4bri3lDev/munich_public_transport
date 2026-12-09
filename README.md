@@ -33,7 +33,7 @@ package.
 
 ## Installation
 
-Requires Home Assistant `2026.10.0` or newer.
+Requires Home Assistant `2026.11.0` or newer.
 
 ### HACS
 
@@ -234,8 +234,8 @@ automatically on the first start:
 
 ## Development
 
-The test suite runs on
-[`pytest-homeassistant-custom-component`](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component),
+The test suite runs on Home Assistant's
+[`pytest-homeassistant`](https://pypi.org/project/pytest-homeassistant/) plugin,
 managed with [uv](https://docs.astral.sh/uv/):
 
 ```bash

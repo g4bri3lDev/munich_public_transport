@@ -11,10 +11,7 @@ from homeassistant.helpers import device_registry as dr
 from munich_transport.exceptions import MunichTransportError
 from munich_transport.models import Disruption, Line
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.munich_public_transport.const import (
     DEFAULT_SCAN_INTERVAL,

@@ -12,8 +12,8 @@ from homeassistant.helpers import device_registry as dr
 from munich_transport.client import MunichTransportClient
 from munich_transport.models import Departure, Disruption, StationDirectionOption
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.syrupy import HomeAssistantSnapshotExtension
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.munich_public_transport.const import (
@@ -33,12 +33,7 @@ _CLIENT_NAMESPACES = (
 )
 
 
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable loading the custom integration in every test."""
-
-
-# PHCC provides this too, but whether its plugin fixture wins over syrupy's own
+# The plugin provides this too, but whether its plugin fixture wins over syrupy's own
 # depends on plugin load order: without it snapshots resolve to __snapshots__/
 # instead of snapshots/. Home Assistant core defines it for the same reason.
 @pytest.fixture

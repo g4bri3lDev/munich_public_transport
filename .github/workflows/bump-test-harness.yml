@@ -1,8 +1,8 @@
 name: Bump test harness
 
-# pytest-homeassistant-custom-component ships a release per Home Assistant
-# release, so the `dev` pin is what decides which HA version the suite is tested
-# against. Left alone it goes stale within weeks.
+# pytest-homeassistant ships a release per Home Assistant release, so the `dev`
+# pin is what decides which HA version the suite is tested against. Left alone
+# it goes stale within weeks.
 #
 # This deliberately does not use Dependabot: it is blind to PEP 735 dependency
 # groups (dependabot/dependabot-core#10847) and would try to drag `min-ha` up to
@@ -34,11 +34,11 @@ jobs:
         id: bump
         run: |
           set -euo pipefail
-          before=$(grep -oE 'pytest-homeassistant-custom-component==[0-9.]+' pyproject.toml | head -1 | cut -d= -f3-)
+          before=$(grep -oE 'pytest-homeassistant==[0-9a-z.]+' pyproject.toml | head -1 | cut -d= -f3-)
           latest=$(uv run --no-project --with packaging python - <<'PY'
           import json, urllib.request
           from packaging.version import Version
-          url = "https://pypi.org/pypi/pytest-homeassistant-custom-component/json"
+          url = "https://pypi.org/pypi/pytest-homeassistant/json"
           data = json.load(urllib.request.urlopen(url))
           print(max((v for v in data["releases"] if not Version(v).is_prerelease), key=Version))
           PY
@@ -59,8 +59,8 @@ jobs:
           dev_start = text.index("dev = [")
           dev_end = text.index("]", dev_start)
           block = text[dev_start:dev_end].replace(
-              f"pytest-homeassistant-custom-component=={before}",
-              f"pytest-homeassistant-custom-component=={latest}",
+              f"pytest-homeassistant=={before}",
+              f"pytest-homeassistant=={latest}",
           )
           path.write_text(text[:dev_start] + block + text[dev_end:])
           PY
@@ -85,12 +85,12 @@ jobs:
           commit-message: |
             chore(deps): test against Home Assistant ${{ steps.ha.outputs.version }}
 
-            Bumps pytest-homeassistant-custom-component from
+            Bumps pytest-homeassistant from
             ${{ steps.bump.outputs.before }} to ${{ steps.bump.outputs.latest }}
             in the dev group only. The min-ha pin is the hacs.json floor and
             moves by hand.
           body: |
-            Bumps `pytest-homeassistant-custom-component`
+            Bumps `pytest-homeassistant`
             `${{ steps.bump.outputs.before }}` -> `${{ steps.bump.outputs.latest }}`,
             which is how the Home Assistant version under test is chosen. This
             pulls in **Home Assistant ${{ steps.ha.outputs.version }}**.
