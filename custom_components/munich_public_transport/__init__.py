@@ -15,6 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 from munich_transport.client import MunichTransportClient
 from munich_transport.exceptions import MunichTransportError
 from munich_transport.models import Station, StationDirectionOption
+from munich_transport.schedules import departure_transport_types
 from munich_transport.transport import AiohttpTransport
 
 from .const import (
@@ -88,8 +89,14 @@ async def async_setup_entry(
         if device is not None and device.disabled:
             continue
 
+        directions = await _load_directions(hass, entry, subentry, client)
         coordinator = MunichTransportDepartureCoordinator(
-            hass, entry, client, global_id, subentry.data[CONF_NAME]
+            hass,
+            entry,
+            client,
+            global_id,
+            subentry.data[CONF_NAME],
+            departure_transport_types(directions),
         )
         await coordinator.async_config_entry_first_refresh()
         stations[subentry.subentry_id] = StationData(
@@ -97,7 +104,7 @@ async def async_setup_entry(
             global_id=global_id,
             name=subentry.data[CONF_NAME],
             coordinator=coordinator,
-            directions=await _load_directions(hass, entry, subentry, client),
+            directions=directions,
         )
 
     entry.runtime_data = MunichTransportData(

@@ -54,8 +54,13 @@ class MunichTransportDepartureCoordinator(DataUpdateCoordinator[list[Departure]]
         client: MunichTransportClient,
         station_global_id: str,
         station_name: str,
+        transport_types: tuple[str, ...],
     ) -> None:
-        """Initialize the station departure coordinator."""
+        """Initialize the station departure coordinator.
+
+        Requesting only the transport types of the selected directions lets
+        MVG's capped response reach further ahead.
+        """
 
         super().__init__(
             hass,
@@ -67,12 +72,15 @@ class MunichTransportDepartureCoordinator(DataUpdateCoordinator[list[Departure]]
         )
         self._client = client
         self._station_global_id = station_global_id
+        self._transport_types = transport_types
 
     async def _async_update_data(self) -> list[Departure]:
         """Fetch live station departures."""
 
         try:
-            return await self._client.departures(self._station_global_id)
+            return await self._client.departures(
+                self._station_global_id, transport_types=self._transport_types
+            )
         except MunichTransportError as err:
             raise _update_failed(err) from err
 

@@ -28,7 +28,10 @@ async def test_setup_and_unload(
     assert {entity.config_subentry_id for entity in entities} == {SUBENTRY_ID}
     # One per station, two per direction, one per line.
     assert len(entities) == 1 + 2 * 2 + 1
-    mock_client.departures.assert_awaited_with(STATION.global_id)
+    # Only the U-Bahn, plus buses for its replacement services.
+    mock_client.departures.assert_awaited_with(
+        STATION.global_id, transport_types=("UBAHN", "BUS")
+    )
 
     assert await hass.config_entries.async_unload(init_integration.entry_id)
     await hass.async_block_till_done()
