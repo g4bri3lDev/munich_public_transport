@@ -1759,7 +1759,7 @@ min-ha = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "munich-transport", specifier = "==0.3.0" }]
+requires-dist = [{ name = "munich-transport", specifier = "==0.4.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1777,14 +1777,14 @@ min-ha = [
 
 [[package]]
 name = "munich-transport"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5c/f1/b748dfe3deb1a2eac34445285efb86ed160e90211fac7479f6ce5a497d1a/munich_transport-0.3.0.tar.gz", hash = "sha256:7e8dee83acc4bf0901d86c3fc2870a70fd2ea9acb8c3edc6dc326bd9a084731b", size = 214276, upload-time = "2026-11-03T11:58:41.832Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/5d/718ac039288d71b56a6e8bd0896d78ea9271907dd7a652095cb8f9b1a67e/munich_transport-0.4.0.tar.gz", hash = "sha256:7ba2b047559614e4839ab0f8c8ed9b95a43e0d251b1ac8da329da83b152bd727", size = 218556, upload-time = "2026-12-09T12:42:55.903Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/61/34ebac241d775c43f40390e9e97f0268b6360ffed7de779d9cfaa310df10/munich_transport-0.3.0-py3-none-any.whl", hash = "sha256:aad75bad963b0e0e8ccfcfde5ed78c0c1449a48fd79e96ee156efca9a09c8c28", size = 131821, upload-time = "2026-11-03T11:58:40.066Z" },
+    { url = "https://files.pythonhosted.org/packages/67/9c/b9d3e4c3eb7ab18c27708daa8b40b3202e11feb1141b176866f5da6b06c8/munich_transport-0.4.0-py3-none-any.whl", hash = "sha256:8b023520cfbb4d7adb735f11569aebcdc4bb96a66f88b7883f4de15d4491c5d0", size = 134115, upload-time = "2026-12-09T12:42:54.661Z" },
 ]
 
 [[package]]
