@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from munich_transport.exceptions import MunichTransportError, ParseError
 from munich_transport.models import Location, Station, StationDirectionOption
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.munich_public_transport.const import (
     CONF_DIRECTION_OPTION_IDS,

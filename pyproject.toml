@@ -2,7 +2,7 @@
 name = "munich-public-transport-homeassistant"
 version = "0.0.0"
 description = "Munich Public Transport Home Assistant custom integration"
-# 3.14.2 is homeassistant's floor; PHCC's own metadata only claims >=3.14.
+# 3.14.2 is homeassistant's floor.
 requires-python = ">=3.14.2"
 
 # Mirrors custom_components/munich_public_transport/manifest.json
@@ -14,20 +14,19 @@ dependencies = [
 ]
 
 [dependency-groups]
-# One group per CI matrix leg. pytest-homeassistant-custom-component pins an
-# exact homeassistant version (and pytest, syrupy, freezegun, SQLAlchemy, ...)
-# per release, so never re-pin those here -- picking the PHCC version *is*
-# picking the HA version being tested against.
-#
-#   0.13.373 -> homeassistant 2026.10.2  (latest)
-#   0.13.371 -> homeassistant 2026.10.0  (the hacs.json floor)
+# One group per CI matrix leg. pytest-homeassistant is versioned after the
+# Home Assistant release it pins exactly (along with pytest, syrupy, freezegun,
+# ...), so never re-pin those here -- picking the plugin version *is* picking
+# the HA version being tested against. min-ha is the hacs.json floor.
 dev = [
-    "pytest-homeassistant-custom-component==0.13.375",
+    "pytest-homeassistant==2026.12.1",
+    "pytest-cov==7.1.0",
     "ruff==0.15.17",
     "mypy==1.18.2",
 ]
 min-ha = [
-    "pytest-homeassistant-custom-component==0.13.371",
+    "pytest-homeassistant==2026.11.0",
+    "pytest-cov==7.1.0",
     "ruff==0.15.17",
     "mypy==1.18.2",
 ]
@@ -42,7 +41,8 @@ conflicts = [[{ group = "dev" }, { group = "min-ha" }]]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 norecursedirs = [".git", ".venv", "config"]
-addopts = "--cov=custom_components.munich_public_transport --cov-report=term-missing"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx --cov=custom_components.munich_public_transport --cov-report=term-missing"
 
 [tool.coverage.run]
 source = ["custom_components/munich_public_transport"]
