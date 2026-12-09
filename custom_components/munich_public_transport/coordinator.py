@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 from munich_transport.client import MunichTransportClient
 from munich_transport.exceptions import ApiError, MunichTransportError
 from munich_transport.models import Departure, Disruption, StationDirectionOption
@@ -73,16 +75,47 @@ class MunichTransportDepartureCoordinator(DataUpdateCoordinator[list[Departure]]
         self._client = client
         self._station_global_id = station_global_id
         self._transport_types = transport_types
+        # The planned time before which the data has every departure.
+        self.complete_until: datetime | None = None
 
     async def _async_update_data(self) -> list[Departure]:
-        """Fetch live station departures."""
+        """Fetch live station departures, in one request."""
 
         try:
-            return await self._client.departures(
-                self._station_global_id, transport_types=self._transport_types
+            window = await self._client.departures_until(
+                self._station_global_id,
+                dt_util.utcnow(),
+                transport_types=self._transport_types,
+                max_requests=1,
             )
         except MunichTransportError as err:
             raise _update_failed(err) from err
+        self.complete_until = window.complete_until
+        return list(window.departures)
+
+    async def async_departures_until(
+        self, until: datetime
+    ) -> tuple[list[Departure], datetime | None]:
+        """Return departures planned before `until` and how far they are complete.
+
+        Answers from the polled data when it reaches far enough, and loads
+        the window from MVG otherwise. Without MVG the polled data is
+        returned, with how far it reaches.
+        """
+
+        cached = (self.data or [], self.complete_until)
+        if self.complete_until is not None and self.complete_until >= until:
+            return cached
+        try:
+            window = await self._client.departures_until(
+                self._station_global_id, until, transport_types=self._transport_types
+            )
+        except MunichTransportError as err:
+            _LOGGER.debug("Could not look further ahead, using polled data: %s", err)
+            return cached
+        if window.error is not None:
+            _LOGGER.debug("Stopped looking further ahead: %s", window.error)
+        return list(window.departures), window.complete_until
 
 
 class MunichTransportMessagesCoordinator(DataUpdateCoordinator[list[Disruption]]):

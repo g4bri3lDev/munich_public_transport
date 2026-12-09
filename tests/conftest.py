@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 from contextlib import ExitStack
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import MagicMock, PropertyMock, patch
 
@@ -11,7 +11,12 @@ from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from munich_transport.client import MunichTransportClient
-from munich_transport.models import Departure, Disruption, StationDirectionOption
+from munich_transport.models import (
+    Departure,
+    DepartureWindow,
+    Disruption,
+    StationDirectionOption,
+)
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.syrupy import HomeAssistantSnapshotExtension
@@ -88,10 +93,17 @@ def direction_options() -> list[StationDirectionOption]:
 
 
 @pytest.fixture
+def complete_until() -> datetime | None:
+    """Return how far the polled departures are complete; parametrize to override."""
+    return NOW + timedelta(minutes=20)
+
+
+@pytest.fixture
 def mock_client(
     departures: list[Departure],
     messages: list[Disruption],
     direction_options: list[StationDirectionOption],
+    complete_until: datetime | None,
 ) -> Generator[MagicMock]:
     """Patch the MVG client with the departure, message and option fixtures."""
     # A spec turns every async client method into an AsyncMock and makes a
@@ -102,6 +114,20 @@ def mock_client(
     client.direction_options_for_station.return_value = direction_options
     client.departures.return_value = departures
     client.messages.return_value = messages
+
+    # One page of `departures`, so tests that set its return value or side
+    # effect cover the coordinator's departures_until requests too.
+    async def departures_until(
+        global_id: str,
+        until: datetime,
+        *,
+        transport_types: tuple[str, ...],
+        max_requests: int = 6,
+    ) -> DepartureWindow:
+        page = await client.departures(global_id, transport_types=transport_types)
+        return DepartureWindow(tuple(page), complete_until)
+
+    client.departures_until.side_effect = departures_until
     with ExitStack() as stack:
         for target in _CLIENT_NAMESPACES:
             stack.enter_context(patch(target, return_value=client))

@@ -112,14 +112,27 @@ full list of departures come from the `get_departures` action.
 
 Returns the upcoming departures and relevant service messages of a station.
 It answers from the data the integration already fetched, so calling it adds
-no requests to MVG.
+no requests to MVG unless a look-ahead reaches past that data.
 
 | Field | Description |
 |---|---|
 | `device_id` | The station device. |
+| `look_ahead` | Optional. Minutes ahead (1 to 120) to include every departure for. |
+
+MVG returns 30 departures per request for the station's selected transport
+types together. At a busy station that reaches about a quarter of an hour, at
+a quiet one often an hour or more. With a `look_ahead` past what the
+integration fetched, the action requests later departures from MVG, up to six
+requests. If MVG cannot be reached, it answers from the data it has.
+
+`complete_until` in the response is the planned time before which every
+departure is included. Past it, a missing departure may just not be loaded,
+so check it before concluding that no train leaves in time. MVG itself leaves
+out the odd departure until it is a few minutes ahead, such as some trains
+starting at the station.
 
 Every departure of the station's selected directions is included, cancelled
-ones too, up to the roughly 100 departures MVG reports. Each has `line`,
+ones too. Each has `line`,
 `transport_type`, `network`, `replacement_service`, `destination`,
 `direction` (the selected direction id, such as `SUBWAY:U6:H`),
 `direction_key`, `planned_departure`, `realtime_departure`,

@@ -278,11 +278,15 @@
   "services": {
     "get_departures": {
       "name": "Get departures",
-      "description": "Returns the upcoming departures and service messages of a station, from the data the integration already fetched.",
+      "description": "Returns the upcoming departures and service messages of a station, from the data the integration already fetched. A look-ahead past that data loads more departures from MVG.",
       "fields": {
         "device_id": {
           "name": "Station",
           "description": "The station device to get departures for."
+        },
+        "look_ahead": {
+          "name": "Look-ahead",
+          "description": "How many minutes ahead to include every departure. MVG returns 30 departures per request, which at a busy station reaches about a quarter of an hour, so a longer look-ahead takes up to six requests. Without it, no requests are made."
         }
       }
     }

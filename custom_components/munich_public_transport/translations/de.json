@@ -278,11 +278,15 @@
   "services": {
     "get_departures": {
       "name": "Abfahrten abrufen",
-      "description": "Liefert die nächsten Abfahrten und Störungsmeldungen einer Haltestelle aus den bereits abgerufenen Daten.",
+      "description": "Gibt die nächsten Abfahrten und Störungsmeldungen einer Haltestelle aus den bereits abgerufenen Daten zurück. Eine Vorausschau über diese Daten hinaus lädt weitere Abfahrten von der MVG.",
       "fields": {
         "device_id": {
           "name": "Haltestelle",
           "description": "Das Haltestellen-Gerät, dessen Abfahrten abgerufen werden."
+        },
+        "look_ahead": {
+          "name": "Vorausschau",
+          "description": "Für wie viele Minuten im Voraus alle Abfahrten enthalten sein sollen. Die MVG liefert 30 Abfahrten pro Anfrage, an einer belebten Haltestelle etwa eine Viertelstunde, daher braucht eine längere Vorausschau bis zu sechs Anfragen. Ohne Vorausschau wird nichts angefragt."
         }
       }
     }

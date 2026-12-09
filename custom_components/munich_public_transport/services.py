@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -20,10 +20,23 @@ from munich_transport.models import Departure, Disruption, StationDirectionOptio
 from munich_transport.schedules import select_departures
 import probatio
 
-from .const import ATTR_DEVICE_ID, DOMAIN, SERVICE_GET_DEPARTURES
+from .const import (
+    ATTR_DEVICE_ID,
+    ATTR_LOOK_AHEAD,
+    DOMAIN,
+    MAX_LOOK_AHEAD,
+    SERVICE_GET_DEPARTURES,
+)
 from .coordinator import MunichTransportConfigEntry, StationData
 
-GET_DEPARTURES_SCHEMA = probatio.Schema({probatio.Required(ATTR_DEVICE_ID): cv.string})
+GET_DEPARTURES_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        probatio.Optional(ATTR_LOOK_AHEAD): probatio.All(
+            probatio.Coerce(int), probatio.Range(min=1, max=MAX_LOOK_AHEAD)
+        ),
+    }
+)
 
 
 @callback
@@ -40,11 +53,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
 
 async def _async_get_departures(call: ServiceCall) -> ServiceResponse:
-    """Return the cached departures and messages for a station.
+    """Return the departures and messages for a station.
 
-    Answers from the station's coordinator, so it never adds MVG requests.
-    Every departure of the selected directions is included, cancelled ones
-    too; templates pick what they need.
+    Answers from the station's coordinator, so it adds MVG requests only for
+    a look-ahead past what the coordinator polled. Every departure of the
+    selected directions is included, cancelled ones too; templates pick what
+    they need.
     """
 
     entry, station = _station_for_device(call.hass, call.data[ATTR_DEVICE_ID])
@@ -56,14 +70,24 @@ async def _async_get_departures(call: ServiceCall) -> ServiceResponse:
             translation_placeholders={"station": station.name},
         )
 
+    departures: list[Departure] = coordinator.data
+    complete_until = coordinator.complete_until
+    if look_ahead := call.data.get(ATTR_LOOK_AHEAD):
+        departures, complete_until = await coordinator.async_departures_until(
+            dt_util.utcnow() + timedelta(minutes=look_ahead)
+        )
+
     now = dt_util.utcnow()
     lines = [direction.line_label for direction in station.directions]
     return {
         "station": {"name": station.name, "global_id": station.global_id},
+        "complete_until": None
+        if complete_until is None
+        else complete_until.isoformat(),
         "departures": [
             _departure_response(departure, station.directions, now)
             for departure in select_departures(
-                coordinator.data, station.directions, include_cancelled=True
+                departures, station.directions, include_cancelled=True
             )
         ],
         "messages": [
