@@ -11,8 +11,10 @@ name: Bump test harness
 
 on:
   schedule:
-    # Mondays, 06:00 UTC.
-    - cron: "0 6 * * 1"
+    # Thursdays, 18:00 UTC. Home Assistant's monthly .0 lands on the first
+    # Wednesday afternoon (UTC), and pytest-homeassistant follows within about
+    # a day, so this picks it up the day after the release.
+    - cron: "0 18 * * 4"
   workflow_dispatch:
 
 permissions:
@@ -34,12 +36,13 @@ jobs:
         id: bump
         run: |
           set -euo pipefail
-          before=$(grep -oE 'pytest-homeassistant==[0-9a-z.]+' pyproject.toml | head -1 | cut -d= -f3-)
+          before=$(grep -oE 'pytest-homeassistant==[0-9.]+' pyproject.toml | head -1 | cut -d= -f3-)
           latest=$(uv run --no-project --with packaging python - <<'PY'
           import json, urllib.request
           from packaging.version import Version
           url = "https://pypi.org/pypi/pytest-homeassistant/json"
           data = json.load(urllib.request.urlopen(url))
+          # HA betas are published too; only test against stable releases.
           print(max((v for v in data["releases"] if not Version(v).is_prerelease), key=Version))
           PY
           )
@@ -57,11 +60,13 @@ jobs:
           path = pathlib.Path("pyproject.toml")
           text = path.read_text()
           dev_start = text.index("dev = [")
-          dev_end = text.index("]", dev_start)
-          block = text[dev_start:dev_end].replace(
-              f"pytest-homeassistant=={before}",
-              f"pytest-homeassistant=={latest}",
-          )
+          # The list closes with a "]" on its own line.
+          dev_end = text.index("\n]", dev_start)
+          old = f"pytest-homeassistant=={before}"
+          block = text[dev_start:dev_end]
+          if old not in block:
+              sys.exit(f"{old} not found in the dev group of pyproject.toml")
+          block = block.replace(old, f"pytest-homeassistant=={latest}")
           path.write_text(text[:dev_start] + block + text[dev_end:])
           PY
 
