@@ -19,7 +19,7 @@ dependencies = [
 # ...), so never re-pin those here -- picking the plugin version *is* picking
 # the HA version being tested against. min-ha is the hacs.json floor.
 dev = [
-    "pytest-homeassistant==2026.12.1",
+    "pytest-homeassistant==2026.12.2",
     "pytest-cov==7.1.0",
     "ruff==0.15.17",
     "mypy==1.18.2",
